@@ -701,8 +701,8 @@ function Assert-SuperPushPermissions {
 function Assert-SuperPushInstallation {
     param([Parameter(Mandatory)][psobject]$Installation)
 
-    if ($Installation.repository_selection -cne 'selected') {
-        throw 'The Super Push App must use selected-repository installation.'
+    if ($Installation.repository_selection -cnotin @('selected', 'all')) {
+        throw 'The Super Push App installation must report repository_selection as selected or all.'
     }
     if ($Installation.account.login -ine 'Crisp-Inc') {
         throw 'The Super Push App installation is not owned by Crisp-Inc.'
@@ -867,7 +867,7 @@ function Invoke-SuperPush {
     Performs one deliberately confirmed fast-forward push of local HEAD to Crisp main.
 
     .DESCRIPTION
-    Uses the dedicated selected-repository GitHub App after immutable preflight
+    Uses the dedicated GitHub App after immutable preflight
     evidence. Reads its App credential from the fixed Automation vault using
     OP_SERVICE_ACCOUNT_TOKEN, with no desktop 1Password fallback. Docs-only
     history skips typed confirmation and, on an attached branch, pulls origin

@@ -341,7 +341,7 @@ Describe 'Invoke-SuperPush safety boundary' {
         }
     }
 
-    It 'accepts only selected Crisp installations with narrow permissions' {
+    It 'accepts selected and all Crisp installations with narrow permissions' {
         $valid = [pscustomobject]@{
             id = 1701
             repository_selection = 'selected'
@@ -349,10 +349,12 @@ Describe 'Invoke-SuperPush safety boundary' {
             permissions = [pscustomobject]@{ contents = 'write'; metadata = 'read' }
         }
         { Assert-SuperPushInstallation $valid } | Should -Not -Throw
+        $valid.repository_selection = 'all'
+        { Assert-SuperPushInstallation $valid } | Should -Not -Throw
 
         foreach ($invalid in @(
-            [pscustomobject]@{ id = 1; repository_selection = 'all'; account = $valid.account; permissions = $valid.permissions },
-            [pscustomobject]@{ id = 1; repository_selection = 'selected'; account = [pscustomobject]@{ login = 'Other' }; permissions = $valid.permissions },
+            [pscustomobject]@{ id = 1; repository_selection = 'unknown'; account = $valid.account; permissions = $valid.permissions },
+            [pscustomobject]@{ id = 1; repository_selection = 'all'; account = [pscustomobject]@{ login = 'Other' }; permissions = $valid.permissions },
             [pscustomobject]@{ id = 1; repository_selection = 'selected'; account = $valid.account; permissions = [pscustomobject]@{ contents = 'write'; issues = 'read' } }
         )) {
             { Assert-SuperPushInstallation $invalid } | Should -Throw
@@ -369,6 +371,9 @@ Describe 'Invoke-SuperPush safety boundary' {
         }
 
         { Assert-SuperPushToken $grant 'Crisp-Inc/yoda' } | Should -Not -Throw
+        $grant.repository_selection = 'all'
+        { Assert-SuperPushToken $grant 'Crisp-Inc/yoda' } | Should -Throw '*non-selected Super Push token*'
+        $grant.repository_selection = 'selected'
         { Assert-SuperPushToken $grant 'Crisp-Inc/data-warehouse' } | Should -Throw '*wrong repository scope*'
         $grant.permissions | Add-Member -NotePropertyName issues -NotePropertyValue write
         { Assert-SuperPushToken $grant 'Crisp-Inc/yoda' } | Should -Throw '*broader permissions*'
