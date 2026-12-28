@@ -74,8 +74,12 @@ extra indexed variables, and enabled/invalid values are rejected without
 printing their values. Other ambient Git overrides remain forbidden. The push
 still replaces ambient indexed configuration with its own isolated settings.
 
-The fixed Crisp main target, selected-repository scope, fast-forward checks,
-hook isolation, and short-lived token revocation remain unchanged. Non-docs
-changes require typed confirmation; docs-only changes skip it. Agent publication
-still requires its separate native Super Push approval. Automation-vault access
+The cmdlet accepts Crisp-Inc App installations on selected or all repositories.
+It requests a token with contents write permission for the target repository alone.
+GitHub must report a selected-repository token and list exactly that repository.
+
+The fixed Crisp main target, fast-forward checks, hook isolation, and short-lived
+token revocation remain unchanged. Non-docs changes require typed confirmation;
+docs-only changes skip it. Agent publication still requires its separate native
+Super Push approval. Automation-vault access
 removes only runtime 1Password approval. No live push is needed for validation.
